@@ -25,7 +25,7 @@ jobs:
         with:
           channel: stable
 
-      - name: Find and extract project ZIP
+      - name: Extract project ZIP
         run: |
           ZIP=$(find . -maxdepth 2 -iname '*.zip' -print -quit)
           if [ -z "$ZIP" ]; then
@@ -42,16 +42,20 @@ jobs:
           PROJECT_DIR=$(dirname "$PUBSPEC")
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
+      - name: Generate Android project files
+        run: flutter create --platforms=android --project-name nova_pay .
+        working-directory: extracted
+
       - name: Install dependencies
         run: flutter pub get
-        working-directory: ${{ env.PROJECT_DIR }}
+        working-directory: extracted
 
       - name: Build Android APK
         run: flutter build apk --debug
-        working-directory: ${{ env.PROJECT_DIR }}
+        working-directory: extracted
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: NOVA-PAY-APK
-          path: ${{ env.PROJECT_DIR }}/build/app/outputs/flutter-apk/app-debug.apk
+          path: extracted/build/app/outputs/flutter-apk/app-debug.apk
